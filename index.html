@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="ta">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Chitrakala Bill Generator</title>
+<style>
+label{ font-family: "Poppins", sans-serif; font-weight: 500; color:white;}
+h1{ font-family: "Poppins", sans-serif; font-weight: 900; color: white ;}
+h3{ font-family: "Poppins", sans-serif; font-weight: 500; color:white;}
+.total-box{ font-family: "Poppins", sans-serif; font-weight: 500; color:white; }
+
+:root{
+  --bg:#f2f2f2; --card:#ffffff; --accent:#0b0b0b; --muted:#666;
+  --success:#2d9f4a; --danger:#e03b3b; --primary:#0b6ef7;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; font-family: "Segoe UI", Roboto, Arial, sans-serif;
+  background:url("5630939.jpg") no-repeat center fixed; background-size:cover;
+  color:var(--accent); padding:18px; -webkit-font-smoothing:antialiased;
+}
+header{text-align:center; margin-bottom:14px;}
+header h1{margin:0; font-size:20px; letter-spacing:0.6px;}
+.wrap{max-width:1000px; margin:0 auto;}
+.container{
+  background-color: rgba(255,255,255,0.027);
+  backdrop-filter: blur(5px); padding:18px; border-radius:10px;
+  box-shadow:0 6px 18px rgba(0,0,0,0.06); border:1px solid rgba(0,0,0,0.06);
+}
+.top-controls{ display:flex; gap:8px; align-items:center; justify-content:flex-start; margin-bottom:12px; flex-wrap:wrap;}
+.left-controls{ display:flex; gap:8px; align-items:center; flex-wrap:wrap;}
+.btn{ border:0; padding:10px 14px; border-radius:8px; cursor:pointer; font-weight:600; display:inline-flex; gap:8px; align-items:center;}
+.btn--pdf{ background:var(--success); color:#fff;}
+.btn--clear{ background:var(--danger); color:#fff;}
+.btn--add{ background:var(--primary); color:#fff;}
+.small-note{ font-size:13px; color:var(--muted); }
+.form-grid{ display:grid; grid-template-columns: repeat(2, 1fr); gap:10px; margin-bottom:12px;}
+.form-grid label{ display:block; font-size:14px; margin-bottom:4px; color:var(--muted);}
+.form-grid input{ width:100%; padding:10px; border-radius:8px; border:1px solid rgba(0,0,0,0.12); font-size:14px;}
+.full-row{ grid-column:1 / -1; }
+#saveBtn {
+  background: #6f42c1;
+  color: white;
+  padding: 10px 20px;
+  font-size: 15px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: 0.3s;
+  font-weight: bold;
+}
+
+#saveBtn:hover {
+  background: #563d7c;
+}
+
+#saveBtn:active {
+  transform: scale(0.95);
+}
+
+
+.table-wrap{ overflow:auto; margin-top:8px; border:1px solid rgba(0,0,0,0.06); border-radius:8px;}
+table{ width:100%; border-collapse:collapse; min-width:700px;}
+th, td{ padding:10px 12px; border:1px solid white; text-align:center; font-size:14px;}
+td{ color: white; }
+thead th { background: #9e9999ff; font-weight:700; color:var(--muted);}
+
+.total-box{ margin-top:12px; display:flex; justify-content:flex-end; align-items:center; gap:10px; font-size:18px; font-weight:700;}
+
+@media print{
+  body{ background:#fff; padding:0; }
+  .container{ box-shadow:none; border:none; padding:0; border-radius:0; }
+  .btn, .top-controls, header{ display:none; }
+}
+
+
+</style>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+
+<!-- jsPDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+
+</head>
+<body>
+
+<header>
+  <h1>CHITRAKALA LORRY SERVICE &amp; EARTH MOVERS</h1>
+</header>
+
+<div class="wrap">
+  <div class="container">
+
+    <div class="top-controls">
+      <div class="left-controls">
+        <button id="saveBtn">Save</button>
+        <button id="downloadPdfBtn" class="btn btn--pdf btn-inline">⬇️ Download PDF</button>
+        <button id="clearBtn" class="btn btn--clear btn-inline">🗑 Clear Data</button>
+      </div>
+      <div class="small-note">Tip: Name is remembered in the browser.</div>
+    </div>
+
+    <div class="form-grid">
+      <div><label>Name</label><input id="name" type="text" placeholder="Customer name"></div>
+      <div><label>Date</label><input id="date" type="date" placeholder="date"></div>
+      <div><label>City</label><input id="city" type="text" placeholder="city"></div>
+      <div><label>Item</label><input id="item" type="text" placeholder="item"></div>
+      <div><label>Unit</label><input id="unit" type="text" placeholder="unit"></div>
+      <div><label>Shift</label><input id="shift" type="text" placeholder="shift"></div>
+      <div><label>Vehicle</label><input id="vehicle" type="text" placeholder="vehicle name"></div>
+      <div><label>Amount (₹)</label><input id="amount" type="number" placeholder="rupees"></div>
+
+      <div class="full-row">
+        <button id="addRowBtn" class="btn btn--add" style="width:100%; padding:14px; font-size:16px;">➕ Add Row</button>
+      </div>
+    </div>
+
+    <h3>Bill Table</h3>
+
+    <div class="table-wrap">
+      <table id="billTable">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>City</th>
+            <th>Item</th>
+            <th>Unit</th>
+            <th>Shift</th>
+            <th>Vehicle</th>
+            <th>Amount (₹)</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div class="total-box">
+      <div>Total:</div>
+      <div id="total">0</div>
+      <div>ரூ</div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+  const nameEl = document.getElementById("name");
+  const dateEl = document.getElementById("date");
+  const cityEl = document.getElementById("city");
+  const itemEl = document.getElementById("item");
+  const unitEl = document.getElementById("unit");
+  const shiftEl = document.getElementById("shift");
+  const vehicleEl = document.getElementById("vehicle");
+  const amountEl = document.getElementById("amount");
+
+  const tbody = document.querySelector("#billTable tbody");
+  const totalEl = document.getElementById("total");
+
+  const addRowBtn = document.getElementById("addRowBtn");
+  const downloadPdfBtn = document.getElementById("downloadPdfBtn");
+  const clearBtn = document.getElementById("clearBtn");
+
+  let editRow = null;
+
+  function updateTotal() {
+    let sum = 0;
+    tbody.querySelectorAll("tr").forEach(tr => {
+      sum += parseInt(tr.children[6].innerText || 0, 10);
+    });
+    totalEl.innerText = sum;
+  }
+
+  function createActionCell() {
+    const td = document.createElement("td");
+
+    const editBtn = document.createElement("button");
+    editBtn.textContent = "Edit";
+    editBtn.style.marginRight = "5px";
+
+    editBtn.onclick = () => {
+      editRow = td.parentElement;
+      dateEl.value = editRow.children[0].innerText;
+      cityEl.value = editRow.children[1].innerText;
+      itemEl.value = editRow.children[2].innerText;
+      unitEl.value = editRow.children[3].innerText;
+      shiftEl.value = editRow.children[4].innerText;
+      vehicleEl.value = editRow.children[5].innerText;
+      amountEl.value = editRow.children[6].innerText;
+    };
+
+    const delBtn = document.createElement("button");
+    delBtn.textContent = "Delete";
+
+    delBtn.onclick = () => {
+      tbody.removeChild(td.parentElement);
+      updateTotal();
+    };
+
+    td.appendChild(editBtn);
+    td.appendChild(delBtn);
+    return td;
+  }
+
+  addRowBtn.onclick = () => {
+    const date = dateEl.value;
+    const city = cityEl.value.trim();
+    const item = itemEl.value.trim();
+    const unit = unitEl.value.trim();
+    const shift = shiftEl.value.trim();
+    const vehicle = vehicleEl.value.trim();
+    let amount = parseInt(amountEl.value, 10);
+
+    if (!date || !city || !item || !unit || !shift || !vehicle || !amount) {
+      alert("Fill all fields");
+      return;
+    }
+
+    if (editRow) {
+      editRow.children[0].innerText = date;
+      editRow.children[1].innerText = city;
+      editRow.children[2].innerText = item;
+      editRow.children[3].innerText = unit;
+      editRow.children[4].innerText = shift;
+      editRow.children[5].innerText = vehicle;
+      editRow.children[6].innerText = amount;
+      editRow = null;
+    } else {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${date}</td>
+        <td>${city}</td>
+        <td>${item}</td>
+        <td>${unit}</td>
+        <td>${shift}</td>
+        <td>${vehicle}</td>
+        <td>${amount}</td>
+      `;
+      tr.appendChild(createActionCell());
+      tbody.appendChild(tr);
+    }
+
+    updateTotal();
+    dateEl.value = "";
+    cityEl.value = "";
+    itemEl.value = "";
+    unitEl.value = "";
+    shiftEl.value = "";
+    vehicleEl.value = "";
+    amountEl.value = "";
+  };
+
+  // ---------------- PDF DOWNLOAD -----------------
+
+  downloadPdfBtn.addEventListener("click", () => {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    const name = (nameEl.value || "Customer").trim();
+    const total = Number(totalEl.innerText.replace(/[^0-9.]/g, "")) || 0;
+
+    doc.setFontSize(16);
+    doc.text("CHITRAKALA LORRY SERVICE & EARTH MOVERS", 105, 15, { align: "center" });
+
+    doc.setFontSize(12);
+    doc.text("Customer Name:", 14, 30);
+    doc.text(name, 60, 30);
+
+    doc.text("Total Amount:", 14, 45);
+    doc.text(`${total} `, 60, 45);
+
+    // Table
+    doc.autoTable({
+      startY: 58,
+      head: [['Date','City','Item','Unit','Shift','Vehicle','Amount']],
+      body: [...tbody.querySelectorAll("tr")].map(tr => [
+        tr.children[0].innerText,
+        tr.children[1].innerText,
+        tr.children[2].innerText,
+        tr.children[3].innerText,
+        tr.children[4].innerText,
+        tr.children[5].innerText,
+        tr.children[6].innerText
+      ])
+    });
+
+    doc.save(`Bill_${name}_${new Date().toISOString().slice(0,10)}.pdf`);
+  });
+
+  clearBtn.onclick = () => {
+    tbody.innerHTML = "";
+    totalEl.innerText = "0";
+  };
+
+});
+
+document.getElementById('saveBtn').addEventListener('click', () => {
+    window.print();
+});
+
+</script>
+
+</body>
+</html>
